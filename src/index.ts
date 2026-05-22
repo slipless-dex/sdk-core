@@ -15,4 +15,3 @@ export {
   MIN_INT_256, MAX_INT_256, MAX_UINT_256,
   BPS, Rounding, TradeType, ChainId,
 } from "./constants.js";
-export type { ChainIdType } from "./constants.js";

@@ -1,7 +1,4 @@
-/**
- * Babylonian sqrt for bigint. Used by AMM math; pulled out here so v2-sdk
- * and v3-sdk don't each maintain their own copy.
- */
+/** Integer sqrt for bigint. Babylonian iteration. */
 export function sqrtBig(value: bigint): bigint {
   if (value < 0n) throw new RangeError("sqrt of negative bigint");
   if (value < 2n) return value;

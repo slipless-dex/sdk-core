@@ -2,14 +2,6 @@ import { Fraction, type BigintIsh } from "./fraction.js";
 import { CurrencyAmount } from "./amount.js";
 import type { BaseCurrency } from "./currency.js";
 
-/**
- * A `Price` is "X of `quote` per 1 of `base`" — i.e. how much quote you get
- * for one base unit. Internally stored at the smallest-unit level so
- * arithmetic stays exact.
- *
- * The displayed price (e.g. "$3 000 per ETH") accounts for both currencies'
- * decimals via the `scalar` accessor.
- */
 export class Price<TBase extends BaseCurrency, TQuote extends BaseCurrency> extends Fraction {
   readonly baseCurrency: TBase;
   readonly quoteCurrency: TQuote;
@@ -29,7 +21,10 @@ export class Price<TBase extends BaseCurrency, TQuote extends BaseCurrency> exte
     | { baseCurrency: TBase; quoteCurrency: TQuote; denominator: BigintIsh; numerator: BigintIsh },
   ) {
     if ("baseAmount" in args) {
-      super(args.quoteAmount.numerator * args.baseAmount.denominator, args.baseAmount.numerator * args.quoteAmount.denominator);
+      super(
+        args.quoteAmount.numerator * args.baseAmount.denominator,
+        args.baseAmount.numerator * args.quoteAmount.denominator,
+      );
       this.baseCurrency = args.baseAmount.currency;
       this.quoteCurrency = args.quoteAmount.currency;
     } else {
@@ -39,10 +34,7 @@ export class Price<TBase extends BaseCurrency, TQuote extends BaseCurrency> exte
     }
   }
 
-  /**
-   * Convert to a human-readable rate that accounts for both decimals.
-   *   raw rate × 10^(base.dec - quote.dec)
-   */
+  /** `10^baseDec / 10^quoteDec` — used to convert raw rate into human price. */
   get scalar(): Fraction {
     return new Fraction(
       10n ** BigInt(this.baseCurrency.decimals),
@@ -50,7 +42,6 @@ export class Price<TBase extends BaseCurrency, TQuote extends BaseCurrency> exte
     );
   }
 
-  /** Convert a base amount into the corresponding quote amount. */
   quote(baseAmount: CurrencyAmount<TBase>): CurrencyAmount<TQuote> {
     if (!baseAmount.currency.equals(this.baseCurrency)) {
       throw new Error("Price.quote: base currency mismatch");
@@ -68,10 +59,6 @@ export class Price<TBase extends BaseCurrency, TQuote extends BaseCurrency> exte
     });
   }
 
-  /**
-   * Decimal display, accounting for decimals. e.g. an internal numerator/denom
-   * representing wei-per-USDC-min comes out as "3000.00".
-   */
   override toFixed(digits: number = 4): string {
     return this.adjustForDecimals().toFixed(digits);
   }
